@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DHT11 · Sketch-Web</title>
+<style>
+:root{color-scheme:light;font:17px/1.5 system-ui,sans-serif;color:#19352b;background:#f4f6ef}
+*{box-sizing:border-box}body{max-width:760px;margin:9vh auto;padding:0 22px}
+header{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid #9aaca0;padding-bottom:16px;gap:12px}
+h1{font-size:clamp(36px,6vw,54px);line-height:1.1;margin:0}header span,dt,footer{color:#4b6154}
+dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin:36px 0}
+dt{font-weight:550}dd{font:600 clamp(38px,7vw,64px)/1.3 system-ui,sans-serif;font-variant-numeric:tabular-nums;margin:4px 0}
+dd small{font-size:.46em;font-weight:450}footer{border-top:1px solid #9aaca0;padding:16px 0}
+footer p{margin:0 0 6px}#state{color:#19563a;font-weight:600}#state[data-warning]{color:#8f461d}
+@media(max-width:500px){body{margin-top:7vh}dl{grid-template-columns:1fr;gap:18px}}
+</style>
+<main>
+  <header><h1>DHT11</h1><span>Sketch-Web · пин 2</span></header>
+  <dl>
+    <div><dt>Температура</dt><dd><output id="temp">—</output> <small>°C</small></dd></div>
+    <div><dt>Относительная влажность</dt><dd><output id="rh">—</output> <small>%</small></dd></div>
+  </dl>
+  <footer>
+    <p id="state" role="status">Ожидание первого измерения</p>
+    <p id="last"></p>
+  </footer>
+</main>
+<script>
+const temp = document.getElementById('temp'), humidity = document.getElementById('rh');
+const state = document.getElementById('state'), last = document.getElementById('last');
+const format = new Intl.NumberFormat('ru-RU', {minimumFractionDigits:1, maximumFractionDigits:1});
+const reasons = {
+  line_low:'Линия DATA остаётся в нуле', no_response:'Датчик не ответил',
+  timing:'Нарушена длительность импульсов', checksum:'Ошибка контрольной суммы',
+  too_soon:'Слишком частый опрос', invalid_pin:'Пин недоступен',
+  unsupported:'В прошивке нет поддержки DHT11', invalid_data:'Некорректные данные датчика',
+  io_error:'Ошибка чтения GPIO'
+};
+function message(text,warning){
+  state.textContent=text;state.toggleAttribute('data-warning',warning);
+}
+function clearValues(){
+  temp.textContent='—';humidity.textContent='—';last.textContent='';
+}
+function render(data){
+  if(!data.status || typeof data.status.running!=='boolean')throw Error('status');
+  if(data.status.name!=='Dht11Test'||!data.status.running){
+    clearValues();message(data.status.running?'Запущен другой скетч':'Скетч остановлен',true);return;
+  }
+  if(data.text===null){clearValues();message('Ожидание измерения от скетча',false);return;}
+  if(typeof data.text!=='string'||!data.text.startsWith('DHT11 ')||!Number.isFinite(data.age_s))throw Error('record');
+  const sample=JSON.parse(data.text.slice(6));
+  const hasValue=Number.isFinite(sample.temperature_c)&&Number.isFinite(sample.humidity_pct)&&Number.isFinite(sample.age_s);
+  if(sample.state==='ok'&&!hasValue)throw Error('record');
+  if(hasValue){
+    temp.textContent=format.format(sample.temperature_c);
+    humidity.textContent=format.format(sample.humidity_pct);
+    const time=new Date(Date.now()-(sample.age_s+data.age_s)*1000);
+    last.textContent='Последнее успешное измерение · '+time.toLocaleString('ru-RU');
+  }else clearValues();
+  if(data.age_s>=10){message('Новых измерений от скетча нет',true);return;}
+  if(sample.state==='ok'){message('Датчик отвечает',false);return;}
+  message(reasons[sample.state]||'Ошибка измерения',true);
+}
+let active=false;
+async function refresh(){
+  if(active||document.hidden)return;
+  active=true;
+  const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),5000);
+  try{
+    const response=await fetch('/cgi-bin/dht11',{cache:'no-store',signal:ctrl.signal});
+    if(!response.ok)throw Error('offline');
+    render(await response.json());
+  }catch{message('Нет ответа от Sketch-Web',true);}
+  finally{clearTimeout(timeout);active=false;}
+}
+document.addEventListener('visibilitychange',refresh);refresh();setInterval(refresh,2000);
+</script>
+</html>
