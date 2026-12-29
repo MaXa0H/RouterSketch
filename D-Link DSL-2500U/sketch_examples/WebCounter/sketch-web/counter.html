@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Секундомер · Sketch-Web</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; background: #edf2ef; color: #172f2c; font: 16px/1.5 Inter, system-ui, sans-serif }
+main { margin: 10vh auto; width: min(94%, 520px); padding: clamp(18px, 5vw, 36px);
+       background: #fff; border: 1px solid #d5e0dc; border-radius: 20px }
+header, dl { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px }
+h1 { margin: 0; font-size: 1.25rem }
+#mode, dt { color: #4b6762; font-size: .9rem }
+output, dd { font-variant-numeric: tabular-nums }
+output { display: block; margin: 26px 0; text-align: center; font-size: clamp(2.15rem, 12vw, 4.7rem);
+         font-weight: 600; letter-spacing: -.04em; overflow-wrap: anywhere }
+button { background: #116456; color: white; font: inherit; font-weight: 600;
+         width: 100%; padding: 14px; border: 0; border-radius: 10px; cursor: pointer }
+button:disabled { background: #dfe8e4; color: #405951; cursor: default }
+button:focus-visible { outline: 3px solid #d88035; outline-offset: 3px }
+#message { margin: 12px 0; color: #82431d }
+dl { border-top: 1px solid #dce5e0; padding-top: 16px; margin: 24px 0 0 }
+dd { margin: 2px 0; font-weight: 600 }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Секундомер</h1><span id="mode">Подключение…</span></header>
+  <output id="timer" aria-live="off">—</output>
+  <button id="action" disabled>Ожидание данных</button>
+  <p id="message" role="status"></p>
+  <dl>
+    <div><dt>Аптайм модема</dt><dd id="device">—</dd></div>
+    <div><dt>Аптайм скетча</dt><dd id="sketch">—</dd></div>
+  </dl>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const action = byId('action');
+let busy = false, current = null, pending = null;
+
+function duration(total) {
+    const hours = Math.floor(total / 3600);
+    const minutes = Math.floor(total / 60) % 60;
+    return [hours, minutes, total % 60].map(n => String(n).padStart(2, '0')).join(':');
+}
+
+async function request(query = '', method = 'GET') {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 4000);
+    try {
+        const response = await fetch('/cgi-bin/counter' + query, {
+            method, cache: 'no-store', signal: controller.signal,
+            headers: method === 'POST' ? {'X-Router-Request': 'counter'} : {}
+        });
+        const type = response.headers.get('content-type') || '';
+        if (!type.includes('application/json')) throw Error('Проверьте путь и права CGI.');
+        const data = await response.json();
+        if (!response.ok || data.error) throw Error('Ошибка Sketch-Web, HTTP ' + response.status);
+        return data;
+    } finally {
+        clearTimeout(timeout);
+    }
+}
+
+function decode(data, prefix) {
+    if (!data.status.running) throw Error('Скетч остановлен.');
+    if (data.status.name !== 'WebCounter') throw Error('Для этой страницы нужен скетч WebCounter.');
+    if (data.text === null) return null;
+    if (!Number.isInteger(data.age_s) || data.age_s > 4) throw Error('Данные устарели.');
+    if (!data.text.startsWith(prefix)) throw Error('Неизвестный формат ответа.');
+    const value = JSON.parse(data.text.slice(prefix.length));
+    if (!Number.isInteger(value.seconds) || value.seconds < 0 || typeof value.paused !== 'boolean')
+        throw Error('Ошибка данных секундомера.');
+    return value;
+}
+
+async function send(actionName) {
+    const id = crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8, '0');
+    const receipt = await request('?' + actionName + '=' + id, 'POST');
+    if (receipt.generation !== current.generation) throw Error('Скетч сменился во время команды.');
+    const deadline = Date.now() + 4500;
+    while (Date.now() < deadline) {
+        await new Promise(resolve => setTimeout(resolve, 250));
+        const data = await request('?ack=' + id);
+        if (data.status.generation !== receipt.generation) throw Error('Скетч перезапустился.');
+        const value = decode(data, 'WCACK ' + id + ' ');
+        if (value && value.paused === (actionName === 'pause')) return;
+    }
+    throw Error('Нет подтверждения. Проверьте текущее состояние.');
+}
+
+async function update() {
+    if (busy || (document.hidden && !pending)) return;
+    const change = pending;
+    pending = null;
+    busy = true;
+    if (change) {
+        action.disabled = true;
+        byId('message').textContent = 'Ждём подтверждения скетча…';
+    }
+    try {
+        if (change) {
+            if (change.generation !== current.generation) throw Error('Скетч перезапустился.');
+            await send(change.mode);
+        }
+        const data = await request();
+        const value = decode(data, 'WC1 ');
+        if (!value) throw Error('Ждём первую строку WC1.');
+        current = {paused: value.paused, generation: data.status.generation};
+        byId('timer').textContent = duration(value.seconds);
+        byId('mode').textContent = value.paused ? 'На паузе' : 'Идёт отсчёт';
+        byId('device').textContent = duration(data.status.device_s);
+        byId('sketch').textContent = duration(data.status.sketch_s);
+        byId('message').textContent = '';
+        action.textContent = value.paused ? 'Продолжить' : 'Пауза';
+    } catch (error) {
+        current = pending = null;
+        byId('timer').textContent = byId('device').textContent = byId('sketch').textContent = '—';
+        byId('mode').textContent = 'Нет свежих данных';
+        byId('message').textContent = error.name === 'Error' ? error.message : 'Нет ответа от Sketch-Web.';
+        action.textContent = 'Ожидание данных';
+    } finally {
+        busy = false;
+        action.disabled = !current || !!pending;
+        if (pending) update();
+    }
+}
+
+action.onclick = () => {
+    if (!current || pending) return;
+    pending = {mode: current.paused ? 'run' : 'pause', generation: current.generation};
+    action.disabled = true;
+    update();
+};
+document.addEventListener('visibilitychange', () => update());
+setInterval(() => update(), 1000);
+update();
+</script>
+</body>
+</html>

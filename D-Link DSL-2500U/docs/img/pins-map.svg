@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1248" height="236" viewBox="0 0 1248 236" role="img" aria-labelledby="title description" xml:lang="ru">
+  <title id="title">Ряд индикаторов со стороны пайки. Номера пинов при исходных назначениях</title>
+  <desc id="description">Слева направо. Power 0 и 1. Status справа 4. LAN управляется целиком как 8. Для USB используйте R1 с обратной стороны. DSL справа 2. Internet слева 6, справа 3. Серая точка без номера не предназначена для подключения по этой схеме.</desc>
+  <style>
+    text {font-family:"Segoe UI",Arial,sans-serif; text-anchor:middle; fill:#152f3b; font-size:26px; font-weight:600}
+    .pin {fill:#006b64}
+    .out {fill:#924318}
+    .none {fill:#dce4e8;stroke:#9db0bb;stroke-width:2}
+    .num {fill:#fff;font-size:30px;font-weight:700}
+    .note {font-size:22px;font-weight:400}
+  </style>
+  <rect width="1248" height="236" fill="#f3f7fa" rx="14"/>
+  <path d="M244 20V158M453 20V158M660 20V158M865 20V158M1070 20V158" fill="none" stroke="#ccdbe2" stroke-width="2"/>
+  <g transform="translate(139,0)">
+    <text y="42">Power</text>
+    <circle cx="-32" cy="93" r="26" class="pin"/><circle cx="32" cy="93" r="26" class="pin"/>
+    <text x="-32" y="103" class="num">0</text><text x="32" y="103" class="num">1</text>
+    <text x="-32" y="151" class="note">A</text><text x="32" y="151" class="note">B</text>
+  </g>
+  <g transform="translate(350,0)">
+    <text y="42">Status</text>
+    <circle cx="-32" cy="93" r="23" class="none"/><circle cx="32" cy="93" r="26" class="pin"/>
+    <text x="32" y="103" class="num">4</text>
+    <text y="151" class="note">справа</text>
+  </g>
+  <g transform="translate(558,0)">
+    <text y="42">LAN</text>
+    <rect x="-58" y="67" width="116" height="52" rx="26" class="out"/>
+    <text y="103" class="num">8</text>
+    <text y="151" class="note">весь индикатор</text>
+  </g>
+  <g transform="translate(763,0)">
+    <text y="42">USB</text>
+    <circle cx="-32" cy="93" r="23" class="none"/><circle cx="32" cy="93" r="23" class="none"/>
+    <text y="151" class="note">7 на R1 внизу¹</text>
+  </g>
+  <g transform="translate(970,0)">
+    <text y="42">DSL</text>
+    <circle cx="-32" cy="93" r="23" class="none"/><circle cx="32" cy="93" r="26" class="pin"/>
+    <text x="32" y="103" class="num">2</text>
+    <text y="151" class="note">SDA</text>
+  </g>
+  <g transform="translate(1160,0)">
+    <text y="42">Internet</text>
+    <circle cx="-32" cy="93" r="26" class="out"/><circle cx="32" cy="93" r="26" class="pin"/>
+    <text x="-32" y="103" class="num">6</text><text x="32" y="103" class="num">3</text>
+    <text x="32" y="151" class="note">SCL</text>
+  </g>
+  <path d="M36 174H1212" stroke="#ccdbe2" stroke-width="2"/>
+  <circle cx="94" cy="205" r="10" class="pin"/><text x="198" y="213" class="note">Вход и выход</text>
+  <circle cx="436" cy="205" r="10" class="out"/><text x="549" y="213" class="note">Только выход</text>
+  <circle cx="822" cy="205" r="10" class="none"/><text x="1010" y="213" class="note">Здесь ничего не подключаем</text>
+</svg>

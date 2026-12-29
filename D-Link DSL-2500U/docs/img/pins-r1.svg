@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1130" height="253" viewBox="0 0 1130 253" role="img" aria-labelledby="title description" xml:lang="ru">
+  <title id="title">Расположение контактов около R1 со стороны деталей</title>
+  <desc id="description">Между DSL и LAN. Нижняя малая площадка R1 слева от двух больших отверстий D3 относится к пину 7. Слева от DSL нижняя площадка резистора у C4 относится к пину 2. Продолговатый кварц X1 правее и ниже R1.</desc>
+  <style>
+    text {font-family:"Segoe UI",Arial,sans-serif; text-anchor:middle; fill:#152f3b; font-size:24px; font-weight:600}
+    .outline {fill:white;stroke:#9db0bb;stroke-width:2}
+    .pad {fill:#dce4e8;stroke:#9db0bb;stroke-width:2}
+    .note {font-size:21px;font-weight:400}
+  </style>
+  <rect width="1130" height="253" rx="14" fill="#f3f7fa"/>
+  <path d="M37 24H1093" stroke="#9db0bb" stroke-width="3"/>
+  <rect x="262" y="12" width="92" height="131" rx="8" fill="#29485b"/>
+  <text x="308" y="87" style="fill:white">DSL</text>
+  <rect x="779" y="12" width="92" height="131" rx="8" fill="#29485b"/>
+  <text x="825" y="87" style="fill:white">LAN</text>
+  <rect x="657" y="129" width="203" height="67" rx="33" class="outline"/>
+  <text x="758" y="171" class="note">X1 · кварц</text>
+  <text x="148" y="84" class="note">C4</text>
+  <rect x="175" y="59" width="19" height="36" rx="3" class="pad"/>
+  <rect x="208" y="48" width="32" height="71" rx="5" class="outline"/>
+  <rect x="208" y="48" width="32" height="24" rx="4" class="pad"/>
+  <rect x="208" y="95" width="32" height="24" rx="4" fill="#006b64"/>
+  <path d="M224 118V176H166" stroke="#006b64" stroke-width="3" fill="none"/>
+  <text x="108" y="184" style="fill:#006b64">Пин 2</text>
+  <text x="187" y="221" class="note">Резистор рядом с C4</text>
+  <text x="430" y="91">R1</text>
+  <rect x="472" y="48" width="32" height="24" rx="4" class="pad"/>
+  <rect x="472" y="95" width="32" height="24" rx="4" fill="#924318"/>
+  <path d="M488 118V176H459" stroke="#924318" stroke-width="3" fill="none"/>
+  <text x="404" y="184" style="fill:#924318">Пин 7</text>
+  <text x="464" y="221" class="note">Нижняя площадка R1</text>
+  <circle cx="552" cy="79" r="20" class="pad"/>
+  <circle cx="611" cy="79" r="20" class="pad"/>
+  <text x="693" y="87" class="note">D3</text>
+  <text x="989" y="78" class="note">Край платы</text>
+  <path d="M989 50V25M979 37L989 25L999 37" fill="none" stroke="#29485b" stroke-width="3" stroke-linejoin="round"/>
+  <text x="985" y="215" class="note">К процессору</text>
+  <path d="M985 222V243M975 232L985 243L995 232" fill="none" stroke="#29485b" stroke-width="3" stroke-linejoin="round"/>
+</svg>
