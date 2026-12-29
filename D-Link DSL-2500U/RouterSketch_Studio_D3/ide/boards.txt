@@ -1,0 +1,3 @@
+d3.name=RouterSketch Studio D3 (web .rsk)
+d3.build.core=studio
+d3.build.board=DSL2500U_D3_STUDIO
